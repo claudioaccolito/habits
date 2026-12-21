@@ -1,0 +1,41 @@
+[Unit]
+Description=Habits — self-hosted habit tracker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=habits
+Group=habits
+EnvironmentFile=-/etc/habits/habits.env
+ExecStart=/usr/local/bin/habits
+Restart=on-failure
+RestartSec=3
+
+# Hardening: the process can only write its own data directory.
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+StateDirectory=habits
+StateDirectoryMode=0700
+ReadWritePaths=/var/lib/habits
+
+[Install]
+WantedBy=multi-user.target

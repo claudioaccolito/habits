@@ -1,0 +1,22 @@
+# Caddy in front of Habits.
+# Passkeys need HTTPS. On a LAN-only name Caddy uses its own local CA
+# ("tls internal"): install its root certificate on your devices once
+# (caddy trust, or copy /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt).
+
+habits.home.lan {
+	tls internal
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8080
+}
+
+# With a real domain and DNS challenge you can get a public certificate
+# while keeping the service reachable only from your LAN or VPN:
+#
+# habits.example.org {
+# 	tls {
+# 		dns cloudflare {env.CF_API_TOKEN}
+# 	}
+# 	@outside not remote_ip private_ranges
+# 	respond @outside 403
+# 	reverse_proxy 127.0.0.1:8080
+# }
