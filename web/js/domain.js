@@ -4,7 +4,8 @@ import { todayKey, addDays, weekday, daysBetween, uid, dateKey } from './util.js
 
 export const ALL_DAYS = [0, 1, 2, 3, 4, 5, 6];
 
-export const COLORS = ['#8b5cf6', '#22d3ee', '#34d399', '#fbbf24', '#fb7185', '#60a5fa', '#f472b6', '#a3e635', '#fb923c', '#2dd4bf'];
+// Earthy inks that read well on paper and on charcoal.
+export const COLORS = ['#E0533A', '#3D8A5F', '#D39A2A', '#4C6FC0', '#8C5BA6', '#2F9A96', '#CF5C82', '#7F8F3A', '#8A8174', '#4A9BCB'];
 export const EMOJIS = ['📚', '🏃', '🧘', '💧', '🥗', '✍️', '🛏️', '🎸', '💪', '🧠', '🌱', '☀️', '🚶', '🦷', '💊', '🧹', '💰', '📵', '🍎', '🎨', '🗣️', '🧑‍💻', '🙏', '❤️', '🚴', '🏊', '🍵', '🎯', '📝', '🌙', '🚭', '🍷', '🍫', '🛑', '📱', '🎮', '😴', '🧊', '🎧', '⭐'];
 
 // Suggest an emoji from the habit's name (Italian + English keywords).

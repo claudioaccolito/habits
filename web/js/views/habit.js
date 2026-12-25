@@ -3,7 +3,7 @@ import { t, fmtDate, lang, weekdayNames } from '../i18n.js';
 import { state, put, settings } from '../store.js';
 import { streak, bestStreak, reps, rate, dayResult, goldilocks, deleteHabit, pactFor, habitICS, ALL_DAYS } from '../domain.js';
 import { icon, confirmDialog, toast, countUp } from '../ui.js';
-import { heatmap, habitLine, ring } from '../charts.js';
+import { heatmap, habitLine } from '../charts.js';
 import { LAWS } from '../principles.js';
 
 function heat(h, today) {
@@ -74,9 +74,8 @@ export default {
           </div>
         </header>
         <section class="detail-hero">
-          <div class="detail-emoji">${h.emoji}</div>
-          <h1>${h.name}</h1>
-          <div class="row center gap wrap">
+          <div class="detail-title"><div class="detail-emoji">${h.emoji}</div><h1>${h.name}</h1></div>
+          <div class="row gap wrap">
             ${idn ? html`<a class="id-chip" href="#/you">${icon('user', 13)} ${idn.statement}</a>` : ''}
             ${h.kind === 'break' ? html`<span class="tag bad">${t('habits.breaking')}</span>` : ''}
             ${h.archived ? html`<span class="tag">${t('habits.archivedOne')}</span>` : ''}
@@ -88,7 +87,7 @@ export default {
           <div class="stat"><span class="stat-n">${icon('flame', 18)}<b data-count="${st}">${st}</b></span><span class="stat-l">${t('habit.streak')}</span></div>
           <div class="stat"><span class="stat-n"><b data-count="${best}">${best}</b></span><span class="stat-l">${t('habit.best')}</span></div>
           <div class="stat"><span class="stat-n"><b data-count="${n}">${n}</b></span><span class="stat-l">${h.kind === 'break' ? t('habit.cleanDays') : t('habit.votes')}</span></div>
-          <div class="stat ring-stat">${ring(r30 ?? 0, { size: 58, stroke: 6, color: h.color, label: r30 === null ? '–' : Math.round(r30 * 100) + '%' })}<span class="stat-l">${t('habit.rate30')}</span></div>
+          <div class="stat"><span class="stat-n"><b>${r30 === null ? '–' : Math.round(r30 * 100) + '%'}</b></span><span class="stat-l">${t('habit.rate30')}</span></div>
         </section>
 
         ${g ? html`<div class="banner info"><div class="banner-icon">${icon('target', 20)}</div><div><strong>${g === 'up' ? t('gold.upTitle', { x: h.name }) : t('gold.downTitle', { x: h.name })}</strong><p>${g === 'up' ? t('gold.upBody') : t('gold.downBody')}</p><div class="banner-actions"><a class="btn sm primary" href="#/edit/${h.id}">${g === 'up' ? t('gold.levelUp') : t('gold.makeEasier')}</a></div></div></div>` : ''}
@@ -96,7 +95,7 @@ export default {
         <section class="card pad">
           <div class="card-head"><h3>${t('habit.history')}</h3><span class="muted small">${t('habit.last26')}</span></div>
           <div class="heat-wrap">${heat(h, today)}</div>
-          <div class="legend small muted"><span><i class="lg-box" style="background:var(--c)"></i>${t('result.success')}</span><span><i class="lg-box" style="background:var(--c);opacity:.55"></i>${t('result.min')}</span><span><i class="lg-box skip"></i>${t('result.skip')}</span><span><i class="lg-box miss"></i>${t('result.fail')}</span></div>
+          <div class="legend small muted"><span><i class="lg-box" style="background:var(--c)"></i>${t('result.success')}</span><span><i class="lg-box" style="background:color-mix(in srgb, var(--c) 50%, var(--track))"></i>${t('result.min')}</span><span><i class="lg-box skip"></i>${t('result.skip')}</span><span><i class="lg-box miss"></i>${t('result.fail')}</span></div>
         </section>
 
         ${h.kind !== 'break' ? html`
@@ -111,10 +110,10 @@ export default {
 
         <section class="card pad pact-cta">
           ${pact ? html`
-            <div class="row gap"><span class="law-badge" style="--c:#34d399">${icon('pen', 18)}</span>
+            <div class="row gap"><span class="law-badge" style="--c:var(--ok)">${icon('pen', 18)}</span>
               <div class="grow"><strong>${t('pact.signedOn', { d: fmtDate(pact.signedAt.slice(0, 10), { day: 'numeric', month: 'long', year: 'numeric' }) })}</strong><p class="muted small">${pact.text}</p></div>
               <a class="btn sm ghost" href="#/pact/${h.id}">${t('pact.view')}</a></div>` : html`
-            <div class="row gap"><span class="law-badge" style="--c:#8b5cf6">${icon('pen', 18)}</span>
+            <div class="row gap"><span class="law-badge" style="--c:var(--accent)">${icon('pen', 18)}</span>
               <div class="grow"><strong>${t('pact.ctaTitle')}</strong><p class="muted small">${t('pact.ctaBody')}</p></div>
               <a class="btn sm primary" href="#/pact/${h.id}">${t('pact.sign')}</a></div>`}
         </section>

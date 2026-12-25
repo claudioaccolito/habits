@@ -1,18 +1,15 @@
 // Hand-made SVG charts: no libraries, crisp at any size, themed with CSS vars.
 import { raw } from './util.js';
 
-let gid = 0;
 
 /** Circular progress ring. */
-export function ring(pct, { size = 120, stroke = 12, color = 'url(#g-accent)', track = 'var(--track)', label = '', sub = '' } = {}) {
+export function ring(pct, { size = 120, stroke = 12, color = 'var(--ink)', track = 'var(--track)', label = '', sub = '' } = {}) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const off = c * (1 - Math.max(0, Math.min(1, pct)));
-  const id = `rg${++gid}`;
   return raw(`<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${Math.round(pct * 100)}%">
-    <defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient></defs>
     <circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${track}" stroke-width="${stroke}"/>
-    <circle class="ring-val" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color === 'url(#g-accent)' ? `url(#${id})` : color}" stroke-width="${stroke}" stroke-linecap="round"
+    <circle class="ring-val" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linecap="round"
       stroke-dasharray="${c}" stroke-dashoffset="${off}" style="--c:${c}" transform="rotate(-90 ${size / 2} ${size / 2})"/>
     ${label ? `<text x="50%" y="${sub ? '47%' : '50%'}" text-anchor="middle" dominant-baseline="middle" class="ring-label" font-size="${size / 4.4}">${label}</text>` : ''}
     ${sub ? `<text x="50%" y="66%" text-anchor="middle" dominant-baseline="middle" class="ring-sub" font-size="${size / 10}">${sub}</text>` : ''}
@@ -34,11 +31,11 @@ export function heatmap(cells, { color = 'var(--accent)', cell = 13, gap = 3, mo
     const x = Math.floor(i / 7) * (cell + gap);
     const y = top + (i % 7) * (cell + gap);
     let fill = 'var(--track)', op = 1, extra = '';
-    if (c.v === 'skip') { fill = 'var(--muted)'; op = 0.25; }
+    if (c.v === 'skip') { fill = 'transparent'; extra = ' stroke="var(--line2)" stroke-width="1"'; }
     else if (c.v === 'off' || c.v === undefined) { fill = 'var(--track)'; op = 0.45; }
     else if (c.v === 'future') { fill = 'transparent'; }
     else if (typeof c.v === 'number' && c.v > 0) { fill = color; op = 0.25 + 0.75 * c.v; }
-    if (c.today) extra = ` stroke="var(--text)" stroke-width="1.5"`;
+    if (c.today) extra = ` stroke="var(--accent)" stroke-width="1.5"`;
     s += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3.5" fill="${fill}" fill-opacity="${op}"${extra}><title>${c.title || c.key}</title></rect>`;
   });
   return raw(s + '</svg>');
@@ -75,21 +72,15 @@ export function compoundChart(series, { width = 640, height = 240, labels = {} }
   const line = pathFrom(pts);
   const last = pts[pts.length - 1] || [X(0), Y(1)];
   const area = line ? `${line} L${last[0].toFixed(1)},${(pad.t + H).toFixed(1)} L${X(0).toFixed(1)},${(pad.t + H).toFixed(1)} Z` : '';
-  const id = ++gid;
   return raw(`<svg class="chart compound" viewBox="0 0 ${width} ${height}" width="100%" role="img">
-    <defs>
-      <linearGradient id="cl${id}" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
-      <linearGradient id="ca${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient>
-    </defs>
     <line x1="${pad.l}" x2="${width - pad.r}" y1="${Y(1)}" y2="${Y(1)}" class="baseline"/>
     <path d="${curve((i) => Math.pow(1.01, i))}" class="ideal up"/>
     <path d="${curve((i) => Math.pow(0.99, i))}" class="ideal down"/>
     <text x="${width - pad.r}" y="${Y(best) - 6}" text-anchor="end" class="chart-note up">${labels.up || '+1%'}</text>
     <text x="${width - pad.r}" y="${Math.min(height - 4, Y(worst) + 14)}" text-anchor="end" class="chart-note down">${labels.down || '-1%'}</text>
-    ${area ? `<path d="${area}" fill="url(#ca${id})" class="area"/>` : ''}
-    ${line ? `<path d="${line}" stroke="url(#cl${id})" class="actual draw"/>` : ''}
+    ${area ? `<path d="${area}" class="area"/>` : ''}
+    ${line ? `<path d="${line}" class="actual draw"/>` : ''}
     <circle cx="${last[0]}" cy="${last[1]}" r="5.5" class="dot"/>
-    <circle cx="${last[0]}" cy="${last[1]}" r="11" class="dot-pulse"/>
   </svg>`);
 }
 
@@ -121,16 +112,14 @@ export function habitLine(repCount, { width = 320, height = 130, threshold = 66,
   const X = (r) => pad.l + (r / maxR) * W;
   const Y = (v) => pad.t + H - v * H;
   const pts = Array.from({ length: 50 }, (_, j) => { const r = (j / 49) * maxR; return [X(r), Y(f(r))]; });
-  const id = ++gid;
   const me = [X(repCount), Y(f(repCount))];
   const done = pts.filter(([x]) => x <= me[0]);
   done.push(me);
   return raw(`<svg class="chart habitline" viewBox="0 0 ${width} ${height}" width="100%" role="img">
-    <defs><linearGradient id="hl${id}" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient></defs>
     <line x1="${X(threshold)}" x2="${X(threshold)}" y1="${pad.t}" y2="${pad.t + H}" class="threshold"/>
     <text x="${X(threshold) + 4}" y="${pad.t + 10}" class="chart-note">${label}</text>
     <path d="${pathFrom(pts)}" class="ideal"/>
-    <path d="${pathFrom(done)}" stroke="url(#hl${id})" class="actual draw"/>
+    <path d="${pathFrom(done)}" class="actual draw"/>
     <circle cx="${me[0]}" cy="${me[1]}" r="5" class="dot"/>
   </svg>`);
 }
@@ -141,11 +130,9 @@ export function plateauChart({ width = 320, height = 150, labels = {} } = {}) {
   const W = width - pad * 2, H = height - pad * 2;
   const exp = Array.from({ length: 50 }, (_, j) => { const x = j / 49; return [pad + x * W, pad + H - Math.pow(x, 3.2) * H]; });
   const lin = [[pad, pad + H], [pad + W, pad + H * 0.15]];
-  const id = ++gid;
   return raw(`<svg class="chart plateau" viewBox="0 0 ${width} ${height}" width="100%" role="img">
-    <defs><linearGradient id="pl${id}" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient></defs>
     <path d="M${lin[0]} L${lin[1]}" class="ideal"/>
-    <path d="${pathFrom(exp)}" stroke="url(#pl${id})" class="actual draw"/>
+    <path d="${pathFrom(exp)}" class="actual draw"/>
     <text x="${pad + W * 0.42}" y="${pad + H * 0.62}" class="chart-note" text-anchor="middle">${labels.valley || ''}</text>
     <text x="${pad + W - 4}" y="${pad + 12}" class="chart-note" text-anchor="end">${labels.results || ''}</text>
     <text x="${pad + W - 4}" y="${pad + H * 0.15 + 18}" class="chart-note muted" text-anchor="end">${labels.expect || ''}</text>

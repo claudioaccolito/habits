@@ -2,7 +2,7 @@ import { html, raw, uid, lcFirst } from '../util.js';
 import { t, weekdayNames } from '../i18n.js';
 import { state, put, batch, settings, saveSettings } from '../store.js';
 import { newHabit, identities, habits, COLORS, EMOJIS, ALL_DAYS, suggestEmoji } from '../domain.js';
-import { icon, emojiPicker, colorPicker, toast, confetti } from '../ui.js';
+import { icon, emojiPicker, colorPicker, toast, bigCelebration } from '../ui.js';
 import { LAWS } from '../principles.js';
 
 let draft = null;
@@ -82,9 +82,9 @@ function stepBody(s) {
         <p class="muted lead">${t('wizard.typeLead')}</p>
         <div class="choice-grid">
           <button type="button" class="choice ${draft.kind === 'build' ? 'on' : ''}" data-act="kind" data-v="build">
-            <span class="choice-icon grad">${icon('plus', 26)}</span><strong>${t('wizard.build')}</strong><small>${t('wizard.buildSub')}</small></button>
+            <span class="choice-icon grad">${icon('plus', 20)}</span><strong>${t('wizard.build')}</strong><small>${t('wizard.buildSub')}</small></button>
           <button type="button" class="choice ${draft.kind === 'break' ? 'on' : ''}" data-act="kind" data-v="break">
-            <span class="choice-icon warm">${icon('shield', 26)}</span><strong>${t('wizard.break')}</strong><small>${t('wizard.breakSub')}</small></button>
+            <span class="choice-icon warm">${icon('shield', 20)}</span><strong>${t('wizard.break')}</strong><small>${t('wizard.breakSub')}</small></button>
         </div>`;
     case 'identity': {
       const ids = identities();
@@ -94,7 +94,7 @@ function stepBody(s) {
         <p class="muted lead">${draft.kind === 'break' ? t('wizard.identityLeadBreak') : t('wizard.identityLead')}</p>
         ${ids.length ? html`<div class="id-pick">${ids.map((i) => html`
           <button type="button" class="id-opt ${draft.identityId === i.id ? 'on' : ''}" data-act="pick-id" data-id="${i.id}" style="--c:${i.color || 'var(--accent)'}">
-            <span>${i.emoji || '✨'}</span><strong>${i.statement}</strong>${draft.identityId === i.id ? icon('check', 18) : ''}</button>`)}</div>
+            ${i.emoji ? html`<span>${i.emoji}</span>` : html`<span class="id-dot" style="--c:${i.color}"></span>`}<strong>${i.statement}</strong>${draft.identityId === i.id ? icon('check', 18) : ''}</button>`)}</div>
           <div class="or"><span>${t('wizard.orNew')}</span></div>` : ''}
         <label class="field"><span>${t('wizard.newIdentity')}</span>
           <input data-oninput="newid" value="${extra.newIdentity}" placeholder="${t('wizard.identityPh')}" autocomplete="off"></label>
@@ -136,13 +136,13 @@ function stepBody(s) {
         ${lawHeader(s)}
         ${field('satisfying.reward', { label: t('wizard.reward'), ph: t('wizard.rewardPh'), hint: t('wizard.rewardHint'), rows: 2 })}
         <div class="subcard row gap">
-          <span class="law-badge" style="--c:#34d399">${icon('check', 18)}</span>
+          <span class="law-badge" style="--c:var(--ok)">${icon('check', 18)}</span>
           <p class="small">${t('wizard.trackerNote')}</p>
         </div>
         <label class="toggle-row"><input type="checkbox" data-onchange="pact" ${extra.pact ? 'checked' : ''}><span class="switch"></span><span><strong>${t('wizard.pactToggle')}</strong><small class="muted">${t('wizard.pactToggleSub')}</small></span></label>`;
     case 'cue':
       return html`
-        <div class="law-head" style="--c:#fb7185"><span class="law-badge">${icon('shield', 18)}</span><div><span class="eyebrow">${t('wizard.break')}</span><h2>${t('wizard.cueTitle')}</h2></div></div>
+        <div class="law-head" style="--c:var(--bad)"><span class="law-badge">${icon('shield', 18)}</span><div><span class="eyebrow">${t('wizard.break')}</span><h2>${t('wizard.cueTitle')}</h2></div></div>
         <p class="muted lead">${t('wizard.cueLead')}</p>
         ${field('name', { label: t('wizard.breakName'), ph: t('wizard.breakNamePh'), required: true })}
         <div class="field"><span>${t('wizard.look')}</span>
@@ -260,10 +260,10 @@ export default {
         <form class="wiz-body" data-onsubmit="next" novalidate>
           <div class="wiz-step" data-step="${s}">${stepBody(s)}</div>
           <p class="form-error" role="alert"></p>
-          <div class="wiz-foot">
+          ${s === 'type' ? '' : html`<div class="wiz-foot">
             ${step > 0 ? html`<button type="button" class="btn ghost" data-act="back">${icon('left', 18)} ${t('common.back')}</button>` : html`<span></span>`}
             ${s === 'type' ? '' : html`<button type="submit" class="btn primary lg">${last ? html`${icon('check', 18)} ${draft._editing ? t('common.save') : t('wizard.create')}` : html`${t('common.next')} ${icon('right', 18)}`}</button>`}
-          </div>
+          </div>`}
         </form>
       </div>`;
   },
@@ -327,7 +327,7 @@ function save(app) {
   h.name = h.name.trim();
   batch(() => {
     if (!h.identityId && extra.newIdentity.trim()) {
-      const idn = { id: uid('i'), statement: extra.newIdentity.trim(), emoji: '✨', color: h.color, createdAt: new Date().toISOString() };
+      const idn = { id: uid('i'), statement: extra.newIdentity.trim(), emoji: '', color: h.color, createdAt: new Date().toISOString() };
       put('identities', idn);
       h.identityId = idn.id;
     }
@@ -337,7 +337,7 @@ function save(app) {
   const wantPact = extra.pact;
   draft = null; draftKey = ''; extra = { newIdentity: '', pact: false };
   if (!editing) {
-    confetti(innerWidth / 2, innerHeight / 3, { count: 60, spread: 1.2 });
+    bigCelebration();
     toast(t('wizard.created'));
   } else toast(t('common.saved'));
   app.go(wantPact ? `pact/${h.id}` : editing ? `habit/${h.id}` : 'today');

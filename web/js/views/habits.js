@@ -53,7 +53,7 @@ export default {
           ${showArchived ? '' : html`<a class="btn primary" href="#/new">${icon('plus', 18)} ${t('habits.new')}</a>`}</div>` : ''}
       ${groups.map(([idn, l]) => html`
         <section class="hgroup">
-          <h3 class="group-title">${idn ? html`<span>${idn.emoji || '✨'}</span> ${idn.statement}` : html`${icon('layers', 16)} ${t('habits.noIdentity')}`}</h3>
+          <h3 class="group-title">${idn ? html`${idn.emoji ? html`<span>${idn.emoji}</span>` : html`<span class="id-dot" style="--c:${idn.color}"></span>`} ${idn.statement}` : html`${icon('layers', 16)} ${t('habits.noIdentity')}`}</h3>
           <div class="card list">${l.map((h) => row(h, today))}</div>
         </section>`)}
       <a class="btn ghost block show-sm" href="#/new/break">${icon('shield', 18)} ${t('habits.newBreak')}</a>

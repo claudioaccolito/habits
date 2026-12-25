@@ -16,7 +16,7 @@ export default {
       <div class="learn-grid">
         ${PRINCIPLES.map((p, i) => html`
           <article class="learn-card" style="--d:${i * 40}ms">
-            <div class="learn-icon">${icon(p.icon, 22)}</div>
+            <div class="learn-icon">${icon(p.icon, 18)}</div>
             <h3>${t(`learn.${p.id}.title`)}</h3>
             <p>${t(`learn.${p.id}.body`)}</p>
             ${p.chart ? p.chart({ labels: { valley: t('insights.valley'), results: t('insights.results'), expect: t('insights.expect') } }) : ''}

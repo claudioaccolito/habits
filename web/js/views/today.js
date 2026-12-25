@@ -72,7 +72,7 @@ function weekStrip(key, today) {
         const d = parseKey(k);
         return html`<button class="wday ${k === key ? 'on' : ''} ${k === today ? 'is-today' : ''} ${p.total && p.pct === 1 ? 'perfect' : ''}" data-act="day" data-k="${k}" ${future ? raw('disabled') : ''}>
           <span class="wd">${d.toLocaleDateString(lang(), { weekday: 'narrow' })}</span>
-          <span class="wring">${ring(p.pct, { size: 34, stroke: 3.5, label: String(d.getDate()) })}</span>
+          <span class="wnum">${p.total && !future ? ring(p.pct, { size: 34, stroke: 2, track: 'transparent' }) : ''}${d.getDate()}</span>
         </button>`;
       })}
       <button class="icon-btn" data-act="week" data-d="7" ${canNext ? '' : raw('disabled')} aria-label="${t('common.next')}">${icon('right', 18)}</button>
@@ -145,7 +145,7 @@ export default {
       return html`
         <header class="page-head"><div><span class="eyebrow">${fmtDate(key, { weekday: 'long', day: 'numeric', month: 'long' })}</span><h1>${greeting()}${s.name ? `, ${s.name}` : ''}</h1></div></header>
         <div class="empty hero-empty">
-          <div class="empty-art">${raw('<svg viewBox="0 0 200 120" width="220"><defs><linearGradient id="ea" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient></defs><path d="M10 110 C 80 108, 120 95, 150 60 S 185 15, 192 10" stroke="url(#ea)" stroke-width="5" fill="none" stroke-linecap="round" class="draw"/><circle cx="192" cy="10" r="6" fill="var(--accent2)"/></svg>')}</div>
+          <div class="empty-art">${raw('<svg viewBox="0 0 120 80" width="132" fill="none" stroke-linecap="round"><path d="M30 14 29 66M48 12l-.5 56M66 15l.6 51M84 13l.8 54" stroke="currentColor" stroke-width="5" pathLength="1" class="mark-draw"/><path d="M18 52 102 26" stroke-width="5.5" pathLength="1" class="strike mark-draw late"/></svg>')}</div>
           <h2>${t('today.emptyTitle')}</h2>
           <p class="muted">${t('today.emptyBody')}</p>
           <div class="row center gap">
@@ -177,13 +177,13 @@ export default {
 
       ${weekStrip(key, today)}
 
-      <section class="hero-card">
-        <div class="hero-ring">${ring(p.pct, { size: 132, stroke: 13, label: `${Math.round(p.pct * 100)}%`, sub: `${p.done}/${p.total}` })}</div>
-        <div class="hero-stats">
-          <div class="hs"><span class="hs-n" data-count="${votes}">${votes}</span><span class="hs-l">${t('today.votes')}</span></div>
-          <div class="hs"><span class="hs-n">${pds}</span><span class="hs-l">${t('today.perfectStreak')}</span></div>
-          <p class="hero-msg">${p.total === 0 ? t('today.nothing') : p.pct === 1 ? t('today.allDone') : p.done === 0 ? (isToday ? t('today.start') : t('today.pastEmpty')) : t('today.keepGoing', { n: p.total - p.done })}</p>
+      <section class="daybar ${p.total && p.pct === 1 ? 'perfect' : ''} ${app.flash.perfect ? 'animate' : ''}" aria-label="${p.done}/${p.total}">
+        <div class="daybar-top">
+          <span class="daybar-count">${p.done}<small>/${p.total}</small></span>
+          <p class="daybar-msg">${p.total === 0 ? t('today.nothing') : p.pct === 1 ? t('today.allDone') : p.done === 0 ? (isToday ? t('today.start') : t('today.pastEmpty')) : t('today.keepGoing', { n: p.total - p.done })}</p>
         </div>
+        ${p.total ? html`<div class="tally" aria-hidden="true">${list.map((h) => { const r = dayResult(h, key, today); return raw(`<i class="${r === 'success' ? 'on' : r === 'min' ? 'min' : ''}"></i>`); })}<span class="strike"></span></div>` : ''}
+        <div class="daybar-stats"><span><b data-count="${votes}">${votes}</b>${t('today.votes')}</span><span><b>${pds}</b>${t('today.perfectStreak')}</span></div>
       </section>
 
       ${banners(key, today)}
@@ -203,7 +203,7 @@ export default {
       ${!list.length ? html`<div class="empty small"><p class="muted">${t('today.noneScheduled')}</p></div>` : ''}
 
       ${isToday ? tipCard(today) : ''}
-      <div class="hint muted small center">${t('today.hint')}</div>`;
+      ${Object.keys(state.checkins).length < 3 ? html`<div class="hint small center">${t('today.hint')}</div>` : ''}`;
   },
 
   mount(root, params, app) {
@@ -211,9 +211,9 @@ export default {
     if (id) {
       const el = root.querySelector(`.hcard[data-id="${id}"]`);
       el?.classList.add('pop');
-      celebrate(el?.querySelector('.hcheck'), state.habits[id]?.color);
+      celebrate();
     }
-    if (app.flash.perfect) setTimeout(bigCelebration, 250);
+    if (app.flash.perfect) setTimeout(bigCelebration, 300);
     if (app.flash.enter) root.querySelectorAll('[data-count]').forEach((n) => countUp(n, Number(n.dataset.count)));
   },
 
@@ -234,7 +234,9 @@ export default {
       const after = { ...before, done: before.done + 1 };
       if (after.total && after.done === after.total && before.done < before.total) {
         app.flash.perfect = true;
-        setTimeout(() => toast(t('today.perfectToast')), 400);
+        setCheck(h, key, 'done');
+        setTimeout(() => toast(t('today.perfectToast'), { kind: 'vote' }), 700);
+        return;
       }
       setCheck(h, key, 'done');
       voteToast(h);

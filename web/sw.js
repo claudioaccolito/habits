@@ -1,8 +1,8 @@
 // Offline app shell. API calls always go to the network (your own server);
 // the app keeps its own local copy of your data for offline use.
-const CACHE = 'habits-shell-v1';
+const CACHE = 'habits-shell-v2';
 const SHELL = [
-  '/', '/index.html', '/app.css', '/manifest.webmanifest', '/icons/favicon.svg', '/icons/icon-192.png',
+  '/', '/index.html', '/app.css', '/manifest.webmanifest', '/icons/favicon.svg', '/icons/icon-192.png', '/fonts/fraunces.woff2', '/fonts/fraunces-italic.woff2',
   '/js/main.js', '/js/api.js', '/js/store.js', '/js/util.js', '/js/i18n.js', '/js/ui.js', '/js/charts.js',
   '/js/domain.js', '/js/principles.js', '/js/webauthn.js',
   '/js/views/auth.js', '/js/views/onboarding.js', '/js/views/today.js', '/js/views/habits.js', '/js/views/habit.js',

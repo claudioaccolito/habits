@@ -137,6 +137,16 @@ export async function flush() {
 
 export function hasPending() { return outbox.length > 0; }
 
+/**
+ * The session is no longer valid (expired, or revoked from another device):
+ * drop the local copy of the data. Only edits that have not reached the server
+ * yet are kept, so they can be sent after the next login.
+ */
+export function forgetCache() {
+  localStorage.removeItem(CACHE_KEY);
+  for (const c of COLLECTIONS) state[c] = {};
+}
+
 /** Forget everything stored on this device (used on logout). */
 export function clearLocal() {
   localStorage.removeItem(CACHE_KEY);

@@ -35,7 +35,6 @@ export default {
     const pk = !setup && app.status?.passkeys && passkeysSupported();
     return html`
       <div class="auth">
-        <div class="auth-glow"></div>
         <form class="auth-card" data-onsubmit="${setup ? 'setup' : 'login'}" data-mode="${mode}">
           <div class="auth-logo">${raw(logoSVG.replace('width="28" height="28"', 'width="64" height="64"'))}</div>
           <h1>${setup ? t('auth.welcome') : t('auth.welcomeBack')}</h1>
@@ -57,7 +56,7 @@ export default {
           <p class="form-error" role="alert"></p>
           <button class="btn primary lg block" type="submit">${setup ? t('auth.create') : t('auth.login')}</button>
           ${pk ? html`<div class="or"><span>${t('common.or')}</span></div>
-            <button type="button" class="btn ghost lg block" data-act="passkey">${icon('fingerprint', 20)} ${t('auth.withPasskey')}</button>` : ''}
+            <button type="button" class="btn lg block" data-act="passkey">${icon('fingerprint', 20)} ${t('auth.withPasskey')}</button>` : ''}
           <div class="auth-foot">
             <span class="muted small">${icon('lock', 14)} ${t('privacy.short')}</span>
             <button type="button" class="link small" data-act="lang">${lang() === 'it' ? 'English' : 'Italiano'}</button>

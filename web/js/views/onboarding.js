@@ -10,14 +10,12 @@ let step = 0;
 let name = '';
 let identity = '';
 
-const curve = raw(`<svg class="ob-curve" viewBox="0 0 320 180" width="100%">
-  <defs><linearGradient id="obg" x1="0" x2="1"><stop offset="0" stop-color="var(--accent)"/><stop offset="1" stop-color="var(--accent2)"/></linearGradient>
-  <linearGradient id="oba" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".35"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+const curve = raw(`<svg class="ob-curve chart" viewBox="0 0 320 180" width="100%">
   <path d="M10 150 L310 150" class="baseline"/>
-  <path d="M10 150 C 120 150, 170 148, 215 130 S 285 60, 310 12 L310 170 L10 170 Z" fill="url(#oba)" class="fade-in"/>
-  <path d="M10 150 C 120 150, 170 148, 215 130 S 285 60, 310 12" stroke="url(#obg)" stroke-width="5" fill="none" stroke-linecap="round" class="draw slow"/>
+  <path d="M10 150 C 120 150, 170 148, 215 130 S 285 60, 310 12 L310 170 L10 170 Z" class="area"/>
+  <path d="M10 150 C 120 150, 170 148, 215 130 S 285 60, 310 12" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linecap="round" class="draw slow"/>
   <path d="M10 150 C 120 150, 200 155, 310 168" class="ideal down"/>
-  <circle cx="310" cy="12" r="6" fill="var(--accent2)" class="pop-in"/>
+  <circle cx="310" cy="12" r="5.5" fill="var(--accent)" class="pop-in"/>
 </svg>`);
 
 export default {
@@ -42,13 +40,11 @@ export default {
         <div class="ob-laws">${LAWS.map((l, i) => html`<div class="law-pill rise" style="--c:${l.color};--d:${i * 90}ms"><span class="law-badge sm">${icon(l.icon, 14)}</span><div><strong>${t(`law.${l.key}.title`)}</strong><small class="muted">${t(`law.${l.key}.short`)}</small></div></div>`)}</div>`;
     } else if (step === 2) {
       body = html`
-        <div class="ob-emoji">👋</div>
         <h1 class="ob-h">${t('ob.nameTitle')}</h1>
         <p class="muted lead">${t('ob.nameLead')}</p>
         <label class="field big"><input data-oninput="name" value="${name}" placeholder="${t('settings.namePh')}" autocomplete="given-name" maxlength="40" autofocus></label>`;
     } else {
       body = html`
-        <div class="ob-emoji">🪞</div>
         <span class="eyebrow">${t('wizard.identityEyebrow')}</span>
         <h1 class="ob-h">${t('ob.idTitle')}</h1>
         <p class="muted lead">${t('ob.idLead')}</p>
@@ -57,7 +53,6 @@ export default {
     }
     return html`
       <div class="onboarding">
-        <div class="auth-glow"></div>
         <header class="ob-top">${dots}<button class="link" data-act="skip">${t('ob.skip')}</button></header>
         <div class="ob-body" data-step="${step}">${body}</div>
         <footer class="ob-foot">
@@ -78,7 +73,7 @@ export default {
         if (name.trim()) saveSettings({ name: name.trim() });
         if (identity.trim()) {
           identityId = uid('i');
-          put('identities', { id: identityId, statement: identity.trim(), emoji: '✨', color: COLORS[0], createdAt: new Date().toISOString() });
+          put('identities', { id: identityId, statement: identity.trim(), emoji: '', color: COLORS[0], createdAt: new Date().toISOString() });
         }
       });
       presetWizard({ identityId });

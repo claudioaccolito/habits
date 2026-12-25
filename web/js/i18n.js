@@ -7,7 +7,7 @@ const it = {
 
   "common.add": "Aggiungi", "common.back": "Indietro", "common.cancel": "Annulla", "common.close": "Chiudi", "common.confirm": "Conferma",
   "common.delete": "Elimina", "common.deleted": "Eliminato", "common.edit": "Modifica", "common.more": "Altre azioni", "common.moveDown": "Sposta giù",
-  "common.moveUp": "Sposta su", "common.next": "Avanti", "common.or": "oppure", "common.prev": "Precedente", "common.retry": "Riprova",
+  "common.moveUp": "Sposta su", "common.next": "Avanti", "common.or": "oppure", "common.none": "Nessuna", "common.prev": "Precedente", "common.retry": "Riprova",
   "common.save": "Salva", "common.saved": "Salvato",
 
   "privacy.short": "I tuoi dati restano sul tuo server",
@@ -23,7 +23,7 @@ const it = {
   "auth.passwordHint": "Almeno 10 caratteri. Meglio una frase lunga e facile da ricordare.",
   "auth.show": "Mostra password", "auth.create": "Crea il mio spazio", "auth.login": "Accedi", "auth.withPasskey": "Accedi con passkey",
   "auth.mismatch": "Le password non coincidono", "auth.badCode": "Codice di setup non valido", "auth.badPassword": "Password errata",
-  "auth.tooMany": "Troppi tentativi: attendi qualche istante", "auth.passkeyCancelled": "Accesso con passkey annullato", "auth.hello": "Bentornato 👋",
+  "auth.tooMany": "Troppi tentativi: attendi qualche istante", "auth.passkeyCancelled": "Accesso con passkey annullato", "auth.hello": "Bentornato",
 
   "today.night": "Buonanotte", "today.morning": "Buongiorno", "today.afternoon": "Buon pomeriggio", "today.evening": "Buonasera",
   "today.viewing": "Stai guardando un giorno passato",
@@ -46,7 +46,7 @@ const it = {
   "today.emptyTitle": "Piccole abitudini, risultati straordinari",
   "today.emptyBody": "Crea la tua prima abitudine. Ti guiderò con le quattro leggi del cambiamento: renderla evidente, attraente, facile e soddisfacente.",
   "today.createFirst": "Crea la prima abitudine",
-  "today.perfectToast": "🎉 Giornata perfetta!", "today.voteFor": "+1 voto per «{x}»",
+  "today.perfectToast": "Giornata perfetta", "today.voteFor": "+1 voto per «{x}»",
   "today.hint": "Tocca il cerchio per completare · tieni premuto per altre opzioni",
 
   "result.success": "Fatta", "result.min": "2 minuti", "result.skip": "Riposo", "result.fail": "Saltata", "result.pending": "Da fare", "result.off": "Non prevista",
@@ -243,7 +243,7 @@ const en = {
 
   "common.add": "Add", "common.back": "Back", "common.cancel": "Cancel", "common.close": "Close", "common.confirm": "Confirm",
   "common.delete": "Delete", "common.deleted": "Deleted", "common.edit": "Edit", "common.more": "More actions", "common.moveDown": "Move down",
-  "common.moveUp": "Move up", "common.next": "Next", "common.or": "or", "common.prev": "Previous", "common.retry": "Retry",
+  "common.moveUp": "Move up", "common.next": "Next", "common.or": "or", "common.none": "None", "common.prev": "Previous", "common.retry": "Retry",
   "common.save": "Save", "common.saved": "Saved",
 
   "privacy.short": "Your data stays on your server",
@@ -259,7 +259,7 @@ const en = {
   "auth.passwordHint": "At least 10 characters. A long, memorable phrase works best.",
   "auth.show": "Show password", "auth.create": "Create my space", "auth.login": "Sign in", "auth.withPasskey": "Sign in with a passkey",
   "auth.mismatch": "Passwords don't match", "auth.badCode": "Invalid setup code", "auth.badPassword": "Wrong password",
-  "auth.tooMany": "Too many attempts: wait a moment", "auth.passkeyCancelled": "Passkey sign-in cancelled", "auth.hello": "Welcome back 👋",
+  "auth.tooMany": "Too many attempts: wait a moment", "auth.passkeyCancelled": "Passkey sign-in cancelled", "auth.hello": "Welcome back",
 
   "today.night": "Good night", "today.morning": "Good morning", "today.afternoon": "Good afternoon", "today.evening": "Good evening",
   "today.viewing": "You're looking at a past day",
@@ -282,7 +282,7 @@ const en = {
   "today.emptyTitle": "Tiny habits, remarkable results",
   "today.emptyBody": "Create your first habit. I'll guide you through the four laws of behavior change: make it obvious, attractive, easy and satisfying.",
   "today.createFirst": "Create your first habit",
-  "today.perfectToast": "🎉 Perfect day!", "today.voteFor": "+1 vote for “{x}”",
+  "today.perfectToast": "Perfect day", "today.voteFor": "+1 vote for “{x}”",
   "today.hint": "Tap the circle to complete · press and hold for more options",
 
   "result.success": "Done", "result.min": "2 minutes", "result.skip": "Rest", "result.fail": "Missed", "result.pending": "To do", "result.off": "Not scheduled",

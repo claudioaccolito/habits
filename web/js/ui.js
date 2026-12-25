@@ -1,4 +1,4 @@
-// Shared UI: icons, toasts, sheets, dialogs, celebrations.
+// Shared UI: icons, toasts, sheets, dialogs, feedback.
 import { html, raw, prefersReducedMotion } from './util.js';
 import { t } from './i18n.js';
 
@@ -146,58 +146,9 @@ export function haptic(pattern = 12) {
   try { navigator.vibrate?.(pattern); } catch { /* not supported */ }
 }
 
-let confettiCanvas;
-export function confetti(x = innerWidth / 2, y = innerHeight / 2, { count = 36, colors, spread = 1 } = {}) {
-  if (prefersReducedMotion()) return;
-  if (!confettiCanvas) {
-    confettiCanvas = document.createElement('canvas');
-    confettiCanvas.className = 'confetti';
-    document.body.append(confettiCanvas);
-  }
-  const c = confettiCanvas;
-  const dpr = devicePixelRatio || 1;
-  c.width = innerWidth * dpr; c.height = innerHeight * dpr;
-  const ctx = c.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const pal = colors || ['#8b5cf6', '#22d3ee', '#34d399', '#fbbf24', '#fb7185', '#ffffff'];
-  const parts = Array.from({ length: count }, () => {
-    const a = Math.random() * Math.PI * 2;
-    const v = (3 + Math.random() * 6) * spread;
-    return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 4 * spread, r: 3 + Math.random() * 4, c: pal[(Math.random() * pal.length) | 0], rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4, life: 1, shape: Math.random() > 0.5 };
-  });
-  const tick = () => {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    let alive = 0;
-    for (const p of parts) {
-      if (p.life <= 0) continue;
-      alive++;
-      p.vy += 0.22; p.vx *= 0.985; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= 0.012;
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.5));
-      ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-      ctx.fillStyle = p.c;
-      if (p.shape) ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
-      else { ctx.beginPath(); ctx.arc(0, 0, p.r / 1.4, 0, Math.PI * 2); ctx.fill(); }
-      ctx.restore();
-    }
-    if (alive) requestAnimationFrame(tick); else ctx.clearRect(0, 0, innerWidth, innerHeight);
-  };
-  requestAnimationFrame(tick);
-}
-
-export function celebrate(el, color) {
-  const r = el?.getBoundingClientRect?.();
-  const x = r ? r.left + r.width / 2 : innerWidth / 2;
-  const y = r ? r.top + r.height / 2 : innerHeight / 2;
-  confetti(x, y, { count: 28, colors: color ? [color, '#ffffff', '#fbbf24'] : undefined, spread: 0.8 });
-  haptic([8, 30, 14]);
-}
-
-export function bigCelebration() {
-  confetti(innerWidth * 0.25, innerHeight * 0.6, { count: 70, spread: 1.4 });
-  setTimeout(() => confetti(innerWidth * 0.75, innerHeight * 0.6, { count: 70, spread: 1.4 }), 180);
-  haptic([20, 60, 20, 60, 40]);
-}
+// Feedback stays quiet: a ripple on the check (CSS) and a short haptic tick.
+export function celebrate() { haptic([8, 30, 14]); }
+export function bigCelebration() { haptic([16, 50, 16, 50, 30]); }
 
 /** Animated number counter. */
 export function countUp(el, to, ms = 900) {
@@ -215,7 +166,7 @@ export function countUp(el, to, ms = 900) {
 }
 
 export function emojiPicker(list, current) {
-  return html`<div class="emoji-grid">${list.map((e) => html`<button type="button" class="emoji-opt ${e === current ? 'on' : ''}" data-act="pick-emoji" data-v="${e}">${e}</button>`)}</div>`;
+  return html`<div class="emoji-grid">${list.map((e) => html`<button type="button" class="emoji-opt ${e === current ? 'on' : ''} ${e ? '' : 'none'}" data-act="pick-emoji" data-v="${e}" ${e ? '' : raw(`aria-label="${t('common.none')}"`)}>${e || '—'}</button>`)}</div>`;
 }
 
 export function colorPicker(list, current) {

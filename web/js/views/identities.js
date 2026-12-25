@@ -13,7 +13,7 @@ function votesPerDay(identityId, days, today) {
 }
 
 function editSheet(idn, app) {
-  const cur = idn || { id: uid('i'), statement: '', emoji: '✨', color: COLORS[identities().length % COLORS.length], createdAt: new Date().toISOString() };
+  const cur = idn || { id: uid('i'), statement: '', emoji: '', color: COLORS[identities().length % COLORS.length], createdAt: new Date().toISOString() };
   let emoji = cur.emoji, color = cur.color;
   const sugg = t('wizard.identitySuggestions').split('|');
   sheet(html`
@@ -23,7 +23,7 @@ function editSheet(idn, app) {
       <label class="field"><span>${t('you.statement')}</span><input name="statement" required value="${cur.statement}" placeholder="${t('wizard.identityPh')}" autofocus autocomplete="off"></label>
       <div class="chips">${sugg.map((x) => html`<button type="button" class="chip" data-sheet-act="sugg" data-v="${x}">${x}</button>`)}</div>
       <label class="field"><span>${t('you.evidence')}</span><textarea name="why" rows="2" placeholder="${t('you.evidencePh')}">${cur.why || ''}</textarea></label>
-      <div class="field"><span>${t('wizard.look')}</span><div class="emoji-host">${emojiPicker(['✨', ...EMOJIS.slice(0, 23)], emoji)}</div><div class="color-host">${colorPicker(COLORS, color)}</div></div>
+      <div class="field"><span>${t('wizard.look')}</span><div class="emoji-host">${emojiPicker(['', ...EMOJIS.slice(0, 23)], emoji)}</div><div class="color-host">${colorPicker(COLORS, color)}</div></div>
       <div class="sheet-actions">
         <button type="button" class="btn ghost" data-sheet-act="close">${t('common.cancel')}</button>
         <button class="btn primary" type="submit">${t('common.save')}</button>
@@ -76,7 +76,7 @@ export default {
           return html`
             <article class="id-card" style="--c:${i.color || 'var(--accent)'}">
               <div class="id-card-top">
-                <span class="id-emoji">${i.emoji || '✨'}</span>
+                <span class="id-emoji ${i.emoji ? '' : 'dot'}">${i.emoji}</span>
                 <button class="icon-btn" data-act="menu" data-id="${i.id}" aria-label="${t('common.more')}">${icon('more', 18)}</button>
               </div>
               <h3>${i.statement}</h3>

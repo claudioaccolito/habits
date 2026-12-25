@@ -21,10 +21,10 @@ export const PRINCIPLES = [
 ];
 
 export const LAWS = [
-  { n: 1, key: 'obvious', icon: 'eye', color: '#22d3ee' },
-  { n: 2, key: 'attractive', icon: 'heart', color: '#f472b6' },
-  { n: 3, key: 'easy', icon: 'zap', color: '#fbbf24' },
-  { n: 4, key: 'satisfying', icon: 'gift', color: '#34d399' },
+  { n: 1, key: 'obvious', icon: 'eye', color: '#4C6FC0' },
+  { n: 2, key: 'attractive', icon: 'heart', color: '#CF5C82' },
+  { n: 3, key: 'easy', icon: 'zap', color: '#D39A2A' },
+  { n: 4, key: 'satisfying', icon: 'gift', color: '#3D8A5F' },
 ];
 
 export function principleOfTheDay(dayIndex) {

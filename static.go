@@ -30,6 +30,7 @@ type staticFiles map[string]*staticFile
 func newStaticFiles() (staticFiles, error) {
 	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
 	_ = mime.AddExtensionType(".js", "text/javascript; charset=utf-8")
+	_ = mime.AddExtensionType(".woff2", "font/woff2")
 	files := staticFiles{}
 	root, err := fs.Sub(webFS, "web")
 	if err != nil {

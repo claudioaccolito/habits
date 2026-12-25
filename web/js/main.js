@@ -87,7 +87,7 @@ function applyTheme() {
   const theme = s.theme || 'auto';
   const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#07080c' : '#f6f7fb');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#141311' : '#F3F0E8');
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
@@ -100,7 +100,7 @@ function shell(content, active) {
     <aside class="sidebar">
       <a class="brand" href="#/today"><span class="brand-mark">${raw(logo)}</span><span>Habits</span></a>
       <nav>${NAV.slice(0, 4).map(navItem)}<div class="nav-sep"></div>${SIDE_EXTRA.map(navItem)}</nav>
-      <div class="sidebar-foot">${syncBadge}<span class="muted small">${t('privacy.short')}</span></div>
+      <div class="sidebar-foot">${syncBadge}<span class="muted">${icon('lock', 13)} ${t('privacy.short')}</span></div>
     </aside>
     <main class="main" id="main">
       <div class="topbar-sync">${syncBadge}</div>
@@ -109,7 +109,9 @@ function shell(content, active) {
     <nav class="tabbar">${NAV.map(navItem)}</nav>`;
 }
 
-const logo = '<svg viewBox="0 0 32 32" width="28" height="28"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 23c6 0 9-2 12-6s4-7 6-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="25" cy="9" r="2.6" fill="#fff"/></svg>';
+// The mark: a tally of five, the simplest habit tracker there is.
+const TALLY = '<path d="M10.2 9.4 9.9 22.6M14.1 9 13.9 23M18 9.5l.2 13.2M21.8 9.2l.3 13.6" stroke="var(--on-ink)" stroke-width="2.3" stroke-linecap="round" pathLength="1"/><path d="M6.8 19.6 25.4 12.2" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" pathLength="1"/>';
+const logo = `<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--ink)"/>${TALLY}</svg>`;
 export const logoSVG = logo;
 
 let lastPath = null;
@@ -199,7 +201,7 @@ store.subscribe((kind) => {
   if (app.view && app.status?.authed) render();
 });
 
-addEventListener('habits:unauthorized', () => showAuth('login'));
+addEventListener('habits:unauthorized', () => { store.forgetCache(); showAuth('login'); });
 
 export function showAuth(mode) {
   if (app.status) app.status.authed = false;
