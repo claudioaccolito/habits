@@ -1,14 +1,14 @@
 {
   "name": "Habits",
   "short_name": "Habits",
-  "description": "Build better habits, one mark at a time. Private and self-hosted.",
+  "description": "Build better habits, one day at a time. Private and self-hosted.",
   "id": "/",
   "start_url": "/#/today",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F3F0E8",
-  "theme_color": "#F3F0E8",
+  "background_color": "#FBF5EA",
+  "theme_color": "#FBF5EA",
   "categories": ["health", "lifestyle", "productivity"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

@@ -1,3 +1,4 @@
+import { logoSVG } from './charts.js';
 import { html, raw, todayKey, nowHM } from './util.js';
 import { t, setLang, detectLang, lang } from './i18n.js';
 import * as store from './store.js';
@@ -87,7 +88,7 @@ function applyTheme() {
   const theme = s.theme || 'auto';
   const dark = theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#141311' : '#F3F0E8');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#16130F' : '#FBF5EA');
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
@@ -98,7 +99,7 @@ function shell(content, active) {
   const navItem = ([p, ic, label]) => html`<a href="#/${p}" class="nav-item ${active === p ? 'on' : ''}" ${active === p ? raw('aria-current="page"') : ''}>${icon(ic, 22)}<span>${t(label)}</span></a>`;
   return html`
     <aside class="sidebar">
-      <a class="brand" href="#/today"><span class="brand-mark">${raw(logo)}</span><span>Habits</span></a>
+      <a class="brand" href="#/today"><span class="brand-mark">${raw(logoSVG())}</span><span>Habits</span></a>
       <nav>${NAV.slice(0, 4).map(navItem)}<div class="nav-sep"></div>${SIDE_EXTRA.map(navItem)}</nav>
       <div class="sidebar-foot">${syncBadge}<span class="muted">${icon('lock', 13)} ${t('privacy.short')}</span></div>
     </aside>
@@ -109,10 +110,6 @@ function shell(content, active) {
     <nav class="tabbar">${NAV.map(navItem)}</nav>`;
 }
 
-// The mark: a tally of five, the simplest habit tracker there is.
-const TALLY = '<path d="M10.2 9.4 9.9 22.6M14.1 9 13.9 23M18 9.5l.2 13.2M21.8 9.2l.3 13.6" stroke="var(--on-ink)" stroke-width="2.3" stroke-linecap="round" pathLength="1"/><path d="M6.8 19.6 25.4 12.2" stroke="var(--accent)" stroke-width="2.6" stroke-linecap="round" pathLength="1"/>';
-const logo = `<svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--ink)"/>${TALLY}</svg>`;
-export const logoSVG = logo;
 
 let lastPath = null;
 function render() {

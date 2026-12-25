@@ -1,6 +1,43 @@
 // Hand-made SVG charts: no libraries, crisp at any size, themed with CSS vars.
 import { raw } from './util.js';
 
+const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(c) || /^var\(--[\w-]+\)$/.test(c) ? c : 'var(--accent)');
+
+/**
+ * The mark: an "h" whose arch is a doorway, with the sun coming up behind it.
+ * Keep in sync with web/icons/favicon.svg and tools/iconsgen.
+ */
+export function logoSVG(size = 28) {
+  const line = 'fill="none" stroke="#FFF6E9" stroke-width="4.6" stroke-linecap="round" pathLength="1"';
+  return `<svg viewBox="0 0 32 32" width="${size}" height="${size}" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#E8512F"/>`
+    + `<path class="lm" d="M9.2 6.5V25.5" ${line}/><path class="lm late" d="M9.2 25.5V19.2a6.8 6.8 0 0 1 13.6 0V25.5" ${line}/><circle class="lsun" cx="22.4" cy="7.6" r="2.9" fill="#FFC24B"/></svg>`;
+}
+
+/**
+ * The day as nested arches, one per habit, outermost first.
+ * items: [{color, v: 0 | 0.5 | 1, pop}]; 0.5 (two-minute version) draws half an arch.
+ */
+export function arches(items) {
+  const n = items.length;
+  const outer = 98, inner = 16;
+  const pitch = Math.min(27, (outer - inner) / n);
+  const w = pitch * 0.8;
+  let s = '';
+  items.forEach(({ color, v, pop }, i) => {
+    const r = +(outer - w / 2 - i * pitch).toFixed(2);
+    const base = +(170 - w / 2).toFixed(2);
+    const d = `M${+(100 - r).toFixed(2)} ${base}V100a${r} ${r} 0 0 1 ${2 * r} 0V${base}`;
+    const attr = `d="${d}" fill="none" stroke-width="${w.toFixed(2)}" stroke-linecap="round"`;
+    s += `<path class="ar-bg" ${attr}/>`;
+    if (v) s += `<path class="ar${pop ? ' pop' : ''}" ${attr} pathLength="100" stroke="${safeColor(color)}" stroke-dasharray="${v < 1 ? 50 : 100} 200"/>`;
+  });
+  return raw(`<svg class="arches" viewBox="0 0 200 172" aria-hidden="true">${s}</svg>`);
+}
+
+/** Solid arch, used behind numbers (perfect days, total votes). */
+export function arch() {
+  return raw('<svg class="arch" viewBox="0 0 100 100" aria-hidden="true"><path d="M8 88V46a42 42 0 0 1 84 0V88a10 10 0 0 1-10 10H18A10 10 0 0 1 8 88Z"/></svg>');
+}
 
 /** Circular progress ring. */
 export function ring(pct, { size = 120, stroke = 12, color = 'var(--ink)', track = 'var(--track)', label = '', sub = '' } = {}) {
@@ -21,6 +58,7 @@ export function ring(pct, { size = 120, stroke = 12, color = 'var(--ink)', track
  * starting on the week start. Columns are weeks.
  */
 export function heatmap(cells, { color = 'var(--accent)', cell = 13, gap = 3, monthLabels = [] } = {}) {
+  color = safeColor(color);
   const weeks = Math.ceil(cells.length / 7);
   const top = monthLabels.length ? 16 : 0;
   const w = weeks * (cell + gap);

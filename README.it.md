@@ -1,6 +1,6 @@
 # Habits
 
-**Costruisci abitudini migliori, un segno alla volta. Sul tuo server.**
+**Costruisci abitudini migliori, un giorno alla volta. Sul tuo server.**
 
 Habits è un'app gratuita e open source per costruire abitudini, basata sul metodo di *Atomic Habits* di James Clear: identità, le quattro leggi del cambiamento, la regola dei due minuti, "mai saltare due volte", l'habit stacking, la scorecard e le revisioni periodiche. Niente social, niente cloud: la installi sul tuo computer e i tuoi dati non escono mai da lì.
 
@@ -22,7 +22,7 @@ Habits è un'app gratuita e open source per costruire abitudini, basata sul meto
 - **Privacy by design.** L'unico server è il tuo. Niente telemetria, analytics, CDN, servizi push o account presso terzi. Il browser parla solo con il tuo server (la Content-Security-Policy è `default-src 'self'`). I dettagli sono in [SECURITY.md](SECURITY.md).
 - **Un file, zero dipendenze.** Un solo binario Go di circa 7 MB, scritto solo con la libreria standard. La web app (JavaScript puro, nessun framework, nessuna build) è incorporata nel binario. Non c'è niente da installare con npm: per aggiornare basta sostituire il binario.
 - **Pensata per lo smartphone.** È una PWA installabile, con tab bar in basso, vibrazioni, gesti e supporto per notch e safe area. Funziona offline e sincronizza quando torni online.
-- **Calma, per scelta.** Carta e inchiostro, un solo colore d'accento, un carattere serif per le parole che contano. Niente rumore da videogioco: ogni check-in è un segno in un conteggio, e una giornata perfetta lo barra.
+- **Una giornata che si vede.** Oggi è una serie di archi: ogni abitudine accende il suo, nel suo colore, e una giornata perfetta lascia un arco dorato nella tua settimana. Toni caldi, niente pubblicità, niente assilli.
 - **Italiano e inglese**, tema chiaro e scuro.
 
 ## Cosa c'è dentro
@@ -33,7 +33,7 @@ Habits è un'app gratuita e open source per costruire abitudini, basata sul meto
 | 1ª legge: rendila evidente | Intenzione di implementazione (ora + luogo), **habit stacking** ("dopo aver…"), esportazione `.ics` nel calendario, promemoria locali |
 | 2ª legge: rendila attraente | Temptation bundling, rituale motivazionale |
 | 3ª legge: rendila facile | **Versione da due minuti** che conta comunque, progettazione dell'ambiente, riduzione dell'attrito |
-| 4ª legge: rendila soddisfacente | Riscontro immediato (un segno, una vibrazione), serie di giorni consecutivi, habit tracker |
+| 4ª legge: rendila soddisfacente | Riscontro immediato (un arco che si disegna, una vibrazione), serie di giorni consecutivi, habit tracker |
 | Eliminare le cattive abitudini | Le quattro leggi **invertite**: invisibile, poco attraente, difficile, insoddisfacente; la serie dei giorni in cui hai resistito |
 | Mai saltare due volte | Avviso gentile dopo un giorno saltato; il secondo di fila viene evidenziato in Oggi |
 | Altopiano del potenziale latente | Il grafico "linea dell'abitudine": le ripetizioni verso l'automatismo |

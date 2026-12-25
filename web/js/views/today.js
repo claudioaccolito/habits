@@ -6,7 +6,7 @@ import {
   dayProgress, votesOnDay, perfectDayStreak, missedInARow, goldilocks, isSuccess,
 } from '../domain.js';
 import { icon, sheet, celebrate, bigCelebration, toast, countUp, haptic } from '../ui.js';
-import { ring } from '../charts.js';
+import { ring, arches, arch } from '../charts.js';
 import { principleOfTheDay } from '../principles.js';
 
 let selected = null; // date key, null = today
@@ -72,7 +72,7 @@ function weekStrip(key, today) {
         const d = parseKey(k);
         return html`<button class="wday ${k === key ? 'on' : ''} ${k === today ? 'is-today' : ''} ${p.total && p.pct === 1 ? 'perfect' : ''}" data-act="day" data-k="${k}" ${future ? raw('disabled') : ''}>
           <span class="wd">${d.toLocaleDateString(lang(), { weekday: 'narrow' })}</span>
-          <span class="wnum">${p.total && !future ? ring(p.pct, { size: 34, stroke: 2, track: 'transparent' }) : ''}${d.getDate()}</span>
+          <span class="wnum">${p.total && !future ? (p.pct === 1 ? arch() : ring(p.pct, { size: 38, stroke: 2.5, color: 'var(--accent)' })) : ''}<b>${d.getDate()}</b></span>
         </button>`;
       })}
       <button class="icon-btn" data-act="week" data-d="7" ${canNext ? '' : raw('disabled')} aria-label="${t('common.next')}">${icon('right', 18)}</button>
@@ -145,7 +145,7 @@ export default {
       return html`
         <header class="page-head"><div><span class="eyebrow">${fmtDate(key, { weekday: 'long', day: 'numeric', month: 'long' })}</span><h1>${greeting()}${s.name ? `, ${s.name}` : ''}</h1></div></header>
         <div class="empty hero-empty">
-          <div class="empty-art">${raw('<svg viewBox="0 0 120 80" width="132" fill="none" stroke-linecap="round"><path d="M30 14 29 66M48 12l-.5 56M66 15l.6 51M84 13l.8 54" stroke="currentColor" stroke-width="5" pathLength="1" class="mark-draw"/><path d="M18 52 102 26" stroke-width="5.5" pathLength="1" class="strike mark-draw late"/></svg>')}</div>
+          <div class="empty-art">${arches(['#E8512F', '#3D8A5F', '#FFC24B'].map((color) => ({ color, v: 1, pop: true })))}</div>
           <h2>${t('today.emptyTitle')}</h2>
           <p class="muted">${t('today.emptyBody')}</p>
           <div class="row center gap">
@@ -178,12 +178,12 @@ export default {
       ${weekStrip(key, today)}
 
       <section class="daybar ${p.total && p.pct === 1 ? 'perfect' : ''} ${app.flash.perfect ? 'animate' : ''}" aria-label="${p.done}/${p.total}">
-        <div class="daybar-top">
-          <span class="daybar-count">${p.done}<small>/${p.total}</small></span>
+        ${p.total ? html`<div class="day-arches">${arches(list.map((h) => { const r = dayResult(h, key, today); return { color: h.color, v: r === 'success' ? 1 : r === 'min' ? 0.5 : 0, pop: app.flash.justDone === h.id }; }))}</div>` : ''}
+        <div class="daybar-text">
+          ${p.total ? html`<span class="daybar-count">${p.done}<small>/${p.total}</small></span>` : ''}
           <p class="daybar-msg">${p.total === 0 ? t('today.nothing') : p.pct === 1 ? t('today.allDone') : p.done === 0 ? (isToday ? t('today.start') : t('today.pastEmpty')) : t('today.keepGoing', { n: p.total - p.done })}</p>
+          <div class="daybar-stats"><span><b data-count="${votes}">${votes}</b>${t('today.votes')}</span><span><b>${pds}</b>${t('today.perfectStreak')}</span></div>
         </div>
-        ${p.total ? html`<div class="tally" aria-hidden="true">${list.map((h) => { const r = dayResult(h, key, today); return raw(`<i class="${r === 'success' ? 'on' : r === 'min' ? 'min' : ''}"></i>`); })}<span class="strike"></span></div>` : ''}
-        <div class="daybar-stats"><span><b data-count="${votes}">${votes}</b>${t('today.votes')}</span><span><b>${pds}</b>${t('today.perfectStreak')}</span></div>
       </section>
 
       ${banners(key, today)}

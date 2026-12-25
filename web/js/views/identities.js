@@ -2,6 +2,7 @@ import { html, todayKey, addDays, uid } from '../util.js';
 import { t } from '../i18n.js';
 import { state, put } from '../store.js';
 import { identities, habitsOf, votesFor, totalVotes, isSuccess, getCheck, deleteIdentity, COLORS, EMOJIS } from '../domain.js';
+import { arch } from '../charts.js';
 import { icon, sheet, confirmDialog, toast, countUp, emojiPicker, colorPicker } from '../ui.js';
 
 function votesPerDay(identityId, days, today) {
@@ -62,7 +63,7 @@ export default {
         <button class="btn primary" data-act="add">${icon('plus', 18)} <span>${t('you.add')}</span></button>
       </header>
       <section class="votes-hero">
-        <div class="votes-n" data-count="${total}">${total}</div>
+        <div class="votes-arch">${arch()}<div class="votes-n" data-count="${total}">${total}</div></div>
         <div class="votes-l">${t('you.totalVotes')}</div>
         <p class="muted">${t('you.lead')}</p>
       </section>

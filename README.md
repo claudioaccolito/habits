@@ -1,6 +1,6 @@
 # Habits
 
-**Build better habits, one mark at a time. On your own server.**
+**Build better habits, one day at a time. On your own server.**
 
 Habits is a free, open-source habit tracker built around the method in James Clear's *Atomic Habits*: identity, the four laws of behavior change, the two-minute rule, "never miss twice", habit stacking, the scorecard and regular reviews. It isn't a social network and has no cloud: you install it on your own machine and your data never leaves it.
 
@@ -22,7 +22,7 @@ Habits is a free, open-source habit tracker built around the method in James Cle
 - **Private by design.** You run the only server. There's no telemetry, no analytics, no CDN, no push service and no account with anyone. The browser only ever talks to your server (the Content-Security-Policy is `default-src 'self'`). Details in [SECURITY.md](SECURITY.md).
 - **One file, zero dependencies.** It's a single Go binary of about 7 MB, built only with the standard library. The web app (vanilla JS, no framework, no build step) is embedded inside it. There's nothing to `npm install` and nothing to update besides the binary.
 - **Built for the phone.** It's an installable PWA with a bottom tab bar, haptics, gestures and safe-area support. It works offline and syncs when you're back.
-- **Calm by design.** Paper and ink, one accent colour, a serif for the words that matter. No gamified noise: each check-in is a mark in a tally, and a perfect day strikes the tally through.
+- **A day you can see.** Today is a set of arches: every habit lights its own, in its own colour, and a perfect day leaves a golden arch in your week. Warm paper, no ads, no nagging.
 - **Italian and English**, with light and dark themes.
 
 ## What's inside
@@ -33,7 +33,7 @@ Habits is a free, open-source habit tracker built around the method in James Cle
 | 1st law: make it obvious | Implementation intention (time + place), **habit stacking** ("after I…"), `.ics` export to your calendar, local reminders |
 | 2nd law: make it attractive | Temptation bundling, motivation ritual |
 | 3rd law: make it easy | **Two-minute version** that still counts, environment design, "reduce friction" |
-| 4th law: make it satisfying | Instant feedback (a mark, a haptic tick), streaks, the habit tracker |
+| 4th law: make it satisfying | Instant feedback (an arch that draws itself, a haptic tick), streaks, the habit tracker |
 | Breaking bad habits | The four laws **inverted**: invisible, unattractive, difficult, unsatisfying; a streak of resisting |
 | Never miss twice | Gentle warning after a miss; a second miss in a row is flagged on Today |
 | Plateau of latent potential | The "habit line" chart: repetitions toward automaticity |

@@ -3,7 +3,8 @@ import { t, setLang, lang } from '../i18n.js';
 import { post, ApiError } from '../api.js';
 import { icon, toast } from '../ui.js';
 import { passkeysSupported, loginWithPasskey } from '../webauthn.js';
-import { startApp, logoSVG } from '../main.js';
+import { startApp } from '../main.js';
+import { logoSVG } from '../charts.js';
 import { clearLocal } from '../store.js';
 
 function strength(pw) {
@@ -36,7 +37,7 @@ export default {
     return html`
       <div class="auth">
         <form class="auth-card" data-onsubmit="${setup ? 'setup' : 'login'}" data-mode="${mode}">
-          <div class="auth-logo">${raw(logoSVG.replace('width="28" height="28"', 'width="64" height="64"'))}</div>
+          <div class="auth-logo">${raw(logoSVG(84))}</div>
           <h1>${setup ? t('auth.welcome') : t('auth.welcomeBack')}</h1>
           <p class="muted">${setup ? t('auth.setupIntro') : t('auth.loginIntro')}</p>
           ${setup ? html`
