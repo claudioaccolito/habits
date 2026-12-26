@@ -1,6 +1,6 @@
 name: pages
 # Publishes the serverless app (the files in web/, unchanged) on GitHub Pages.
-# Does nothing until Pages is enabled: Settings → Pages → Source: GitHub Actions.
+# Fails until Pages is enabled: Settings → Pages → Source: GitHub Actions.
 on:
   push:
     branches: [main]
@@ -15,27 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check:
-    runs-on: ubuntu-latest
-    permissions:
-      pages: read
-    outputs:
-      enabled: ${{ steps.pages.outputs.enabled }}
-    steps:
-      - id: pages
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = "workflow" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::GitHub Pages is not enabled: nothing published."
-          fi
-
   deploy:
-    needs: check
-    if: needs.check.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
