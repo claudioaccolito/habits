@@ -5,12 +5,12 @@
 
 @font-face {
   font-family: "Fraunces";
-  src: url("/fonts/fraunces.woff2") format("woff2");
+  src: url("fonts/fraunces.woff2") format("woff2");
   font-weight: 300 800; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: "Fraunces";
-  src: url("/fonts/fraunces-italic.woff2") format("woff2");
+  src: url("fonts/fraunces-italic.woff2") format("woff2");
   font-weight: 300 800; font-style: italic; font-display: swap;
 }
 
@@ -888,3 +888,5 @@ input[type=time] { min-height: 46px; }
 .votes-arch { position: relative; width: 190px; height: 190px; margin: 0 auto; display: grid; place-items: center; }
 .votes-arch .arch { position: absolute; inset: 0; }
 .votes-arch .votes-n { position: relative; color: #1C1B18; font-size: 4rem; }
+.ob-install { text-align: left; }
+.ob-install strong { color: var(--text); }

@@ -8,6 +8,8 @@ import {
 import { icon, sheet, celebrate, bigCelebration, toast, countUp, haptic } from '../ui.js';
 import { ring, arches, arch } from '../charts.js';
 import { principleOfTheDay } from '../principles.js';
+import { LOCAL } from '../mode.js';
+import { backupDue, exportBackup } from '../backup.js';
 
 let selected = null; // date key, null = today
 
@@ -39,7 +41,7 @@ function card(h, depth, key, today) {
   return html`
     <div class="hcard ${stateCls} ${isBreak ? 'break' : ''}" style="--c:${h.color}" data-id="${h.id}" ${depth ? raw(`data-depth="${Math.min(depth, 3)}"`) : ''}>
       ${depth ? raw('<span class="stack-line" aria-hidden="true"></span>') : ''}
-      <button class="hcheck" data-act="toggle" data-longpress="menu" data-id="${h.id}" aria-pressed="${r === 'success' || r === 'min'}" aria-label="${isBreak ? t('today.resisted') : t('today.markDone')}: ${h.name}">
+      <button class="hcheck" data-act="toggle" data-longpress="menu" data-id="${h.id}" aria-pressed="${String(r === 'success' || r === 'min')}" aria-label="${isBreak ? t('today.resisted') : t('today.markDone')}: ${h.name}">
         <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true">
           <circle cx="22" cy="22" r="19" class="hc-track"/>
           <circle cx="22" cy="22" r="19" class="hc-fill"/>
@@ -91,6 +93,20 @@ function banners(key, today) {
         <div>
           <strong>${two.length ? t('today.missTwoTitle') : t('today.missOnceTitle')}</strong>
           <p>${t('today.missBody', { list: missed.map((h) => h.name).join(', ') })}</p>
+        </div>
+      </div>`);
+  }
+  if (LOCAL && backupDue()) {
+    out.push(html`
+      <div class="banner">
+        <div class="banner-icon">${icon('download', 20)}</div>
+        <div>
+          <strong>${t('local.backupTitle')}</strong>
+          <p>${t('local.backupBody')}</p>
+          <div class="banner-actions">
+            <button class="btn sm primary" data-act="backup">${t('settings.export')}</button>
+            <button class="btn sm ghost" data-act="backup-later">${t('local.later')}</button>
+          </div>
         </div>
       </div>`);
   }
@@ -288,6 +304,8 @@ export default {
       selected = k >= todayKey() ? null : k;
       app.rerender();
     },
+    async backup() { await exportBackup(); },
+    'backup-later'() { saveSettings({ backupSnooze: addDays(todayKey(), 7) }); },
     'tip-dismiss'() { saveSettings({ tipDismissed: todayKey() }); },
     'gold-dismiss'(el) {
       const h = state.habits[el.dataset.id];

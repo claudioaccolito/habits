@@ -5,6 +5,7 @@ import { icon } from '../ui.js';
 import { LAWS } from '../principles.js';
 import { COLORS } from '../domain.js';
 import { presetWizard } from './wizard.js';
+import { LOCAL, isIOS, standalone } from '../mode.js';
 
 let step = 0;
 let name = '';
@@ -27,6 +28,7 @@ export default {
     let body;
     if (step === 0) {
       body = html`
+        ${LOCAL && isIOS() && !standalone() ? html`<div class="callout ob-install">${icon('download', 18)}<div><strong>${t('local.iosTitle')}</strong><p>${t('local.iosBody')}</p></div></div>` : ''}
         <div class="ob-art">${curve}</div>
         <span class="eyebrow">${t('ob.eyebrow')}</span>
         <h1 class="ob-h">${t('ob.h1a')} <span class="grad-text">${t('ob.h1b')}</span></h1>

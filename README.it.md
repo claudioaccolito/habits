@@ -1,8 +1,8 @@
 # Habits
 
-**Costruisci abitudini migliori, un giorno alla volta. Sul tuo server.**
+**Costruisci abitudini migliori, un giorno alla volta. I dati restano tuoi.**
 
-Habits è un'app gratuita e open source per costruire abitudini, basata sul metodo di *Atomic Habits* di James Clear: identità, le quattro leggi del cambiamento, la regola dei due minuti, "mai saltare due volte", l'habit stacking, la scorecard e le revisioni periodiche. Niente social, niente cloud: la installi sul tuo computer e i tuoi dati non escono mai da lì.
+Habits è un'app gratuita e open source per costruire abitudini, basata sul metodo di *Atomic Habits* di James Clear: identità, le quattro leggi del cambiamento, la regola dei due minuti, "mai saltare due volte", l'habit stacking, la scorecard e le revisioni periodiche. Niente social e niente account: la apri nel browser e i dati restano su quel dispositivo, oppure usi un tuo piccolo server per sincronizzare i dispositivi.
 
 🇬🇧 [Read in English](README.md)
 
@@ -17,9 +17,21 @@ Habits è un'app gratuita e open source per costruire abitudini, basata sul meto
   <img src="docs/screenshots/desktop-dark.png" width="410" alt="Desktop, dark">
 </p>
 
+## Due modi di usarla
+
+| | **Nel browser** (predefinito) | **Con un tuo server** (facoltativo) |
+|---|---|---|
+| Per iniziare | Apri la pagina e installala sul telefono | Installi un programma su una macchina Linux |
+| I tuoi dati | Solo in quel browser, su quel dispositivo | Sul tuo server, con una copia su ogni dispositivo |
+| Più dispositivi | Nessuna sincronizzazione: ognuno ha i suoi dati | Sincronizzati |
+| Backup | Esporti un file; l'app te lo ricorda ogni mese | Automatici ogni giorno, più l'esportazione |
+| Accesso | Nessuno: chi sblocca il dispositivo vede i dati | Password e passkey |
+
+L'app è la stessa. Per passare da un modo all'altro, esporta un backup da una parte e importalo dall'altra.
+
 ## Perché Habits
 
-- **Privacy by design.** L'unico server è il tuo. Niente telemetria, analytics, CDN, servizi push o account presso terzi. Il browser parla solo con il tuo server (la Content-Security-Policy è `default-src 'self'`). I dettagli sono in [SECURITY.md](SECURITY.md).
+- **Privacy by design.** Niente account, telemetria, analytics o CDN. Il browser parla solo con l'indirizzo da cui è servita l'app (la Content-Security-Policy è `default-src 'self'`). I dettagli sono in [SECURITY.md](SECURITY.md).
 - **Un file, zero dipendenze.** Un solo binario Go di circa 7 MB, scritto solo con la libreria standard. La web app (JavaScript puro, nessun framework, nessuna build) è incorporata nel binario. Non c'è niente da installare con npm: per aggiornare basta sostituire il binario.
 - **Pensata per lo smartphone.** È una PWA installabile, con tab bar in basso, vibrazioni, gesti e supporto per notch e safe area. Funziona offline e sincronizza quando torni online.
 - **Una giornata che si vede.** Oggi è una serie di archi: ogni abitudine accende il suo, nel suo colore, e una giornata perfetta lascia un arco dorato nella tua settimana. Toni caldi, niente pubblicità, niente assilli.
@@ -47,6 +59,8 @@ E inoltre: una procedura guidata in 6 passi che attraversa le quattro leggi, le 
 
 ## Sicurezza
 
+Senza server non c'è un accesso da proteggere né un servizio da attaccare da remoto; i punti qui sotto riguardano il server.
+
 - **Accesso:** con password (PBKDF2-SHA256, 600 000 iterazioni) e/o **passkey** (WebAuthn: Face ID, Touch ID, Windows Hello, chiavi di sicurezza), verificate direttamente dal binario.
 - **Primo avvio:** l'app resta bloccata finché non inserisci un **codice di configurazione** monouso, che compare solo sul tuo server.
 - **Sessioni:** cookie HttpOnly, Secure e SameSite=Strict, salvati come hash. Revocare una sessione cancella anche la copia locale dei dati su quel dispositivo.
@@ -55,6 +69,16 @@ E inoltre: una procedura guidata in 6 passi che attraversa le quattro leggi, le 
 Il modello completo, limiti compresi, è in [SECURITY.md](SECURITY.md).
 
 ## Installazione
+
+### Senza server
+
+I file in `web/` sono l'app completa: pubblicali su qualsiasi hosting statico con HTTPS. Su GitHub fai un fork del repository, scegli *Settings → Pages → Source: GitHub Actions* ed esegui il workflow `pages`; l'app compare su `https://<tuo-utente>.github.io/habits/`.
+
+- **Su iPhone e iPad aggiungi la pagina alla schermata Home prima di iniziare.** Safari può cancellare i dati dei siti che non apri da una settimana, e l'app installata non vede quelli inseriti in Safari.
+- Esporta un backup ogni tanto: cancellare i dati del browser elimina anche le abitudini.
+- Le pagine pubblicate sotto lo stesso dominio condividono l'archivio del browser. Se ci pubblicano anche altre persone, usa un dominio separato.
+
+### Con un tuo server
 
 **→ Guida passo per passo: [docs/INSTALL.it.md](docs/INSTALL.it.md)** ([English](docs/INSTALL.md)). Copre la creazione del container LXC su Proxmox, cosa cambia l'installer riga per riga, HTTPS con Caddy, Tailscale o un tuo dominio, backup, aggiornamenti e problemi comuni.
 

@@ -1,6 +1,18 @@
 # Security and privacy
 
-Habits is built for one person, on their own server. This page explains what it protects, how, and where its limits are.
+Habits is built for one person. By default it runs entirely in the browser; optionally it uses a server you own. This page explains what it protects, how, and where its limits are.
+
+## Without a server
+
+- **Where the data is:** in the browser's IndexedDB, on that device. No request ever carries it anywhere; the app only downloads its own files.
+- **What the host sees:** whoever hosts the page (GitHub, for GitHub Pages) sees the visitor's IP address, as with any site, but never the habits.
+- **You trust the host:** it serves the code that reads your data. Publish your own copy if you want to control that.
+- **Same domain, same storage:** browsers isolate data by domain, not by path. Other pages on the same domain (for example other projects under the same `github.io` address) could technically read it. Use a separate domain if you don't control them all.
+- **No lock:** there is no password and the data is not encrypted by the app. Whoever unlocks the device can see it.
+- **Backups are plain JSON files.** Keep them somewhere safe. A backup is checked before it is imported.
+- The Content-Security-Policy is in the page itself. Protections that only a server can send, such as `frame-ancestors`, depend on the host.
+
+The rest of this page is about the server.
 
 ## Reporting a vulnerability
 

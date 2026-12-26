@@ -323,3 +323,20 @@ func TestLoginRateLimit(t *testing.T) {
 		t.Fatalf("expected rate limit, got %d", last)
 	}
 }
+
+// The files in web/ are the serverless app; the server must switch it to
+// server mode, or people's data would silently stay in the browser.
+func TestIndexMode(t *testing.T) {
+	raw, err := webFS.ReadFile("web/index.html")
+	if err != nil || !strings.Contains(string(raw), `name="habits-mode" content="local"`) {
+		t.Fatalf("web/index.html must default to local mode (%v)", err)
+	}
+	files, err := newStaticFiles()
+	if err != nil {
+		t.Fatal(err)
+	}
+	served := string(files["/index.html"].body)
+	if !strings.Contains(served, `name="habits-mode" content="server"`) || strings.Contains(served, `content="local"`) {
+		t.Fatal("the server must serve the app in server mode")
+	}
+}

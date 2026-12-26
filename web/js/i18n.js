@@ -1,7 +1,24 @@
 // Italian + English. Strings with "one||many" are pluralised on {n}.
 import { parseKey } from './util.js';
+import { LOCAL } from './mode.js';
 
 const it = {
+  "privacy.short@local": "I tuoi dati restano su questo dispositivo",
+  "pact.lead@local": "Un contratto firmato rende concreto l'impegno e più doloroso infrangerlo. Resta privato, su questo dispositivo.",
+  "pact.privateNote@local": "Questo documento esiste solo su questo dispositivo. Puoi stamparlo e appenderlo dove lo vedi ogni giorno.",
+  "ob.nameLead@local": "Facoltativo: serve solo a salutarti. Resta su questo dispositivo.",
+  "settings.dataLead@local": "I dati esistono solo in questo browser: salva ogni tanto un backup in un posto sicuro. Lo stesso file serve per passare a un altro dispositivo o a un tuo server.",
+  "settings.importBody@local": "I dati attuali verranno sostituiti dal backup. Prima viene scaricata una copia di quelli attuali.",
+  "settings.p1@local": "Tutti i dati sono salvati solo in questo browser.",
+  "settings.p3@local": "Nessun account e nessuna password: chi sblocca il dispositivo vede i dati.",
+  "settings.p4@local": "Funziona anche senza connessione.",
+  "local.title": "Su questo dispositivo", "local.lead": "Habits qui funziona senza server. Non c'è sincronizzazione: ogni dispositivo e ogni browser ha i suoi dati.",
+  "local.persisted": "Il browser ha accettato di conservare i dati.", "local.notPersisted": "Il browser potrebbe cancellare i dati se lo spazio finisce o se non apri l'app per molto tempo. Installa l'app e salva un backup.",
+  "local.erase": "Cancella tutti i dati", "local.eraseTitle": "Cancellare tutti i dati?", "local.eraseBody": "Abitudini, progressi e impostazioni verranno eliminati da questo dispositivo. Senza un backup non si possono recuperare.", "local.erased": "Dati cancellati",
+  "local.lastBackup": "Ultimo backup: {d}", "local.neverBackup": "Nessun backup salvato finora.", "local.badBackup": "Questo file non è un backup di Habits valido",
+  "local.backupTitle": "Salva un backup", "local.backupBody": "I tuoi progressi esistono solo su questo dispositivo. Bastano pochi secondi per metterli al sicuro.", "local.later": "Più tardi",
+  "local.iosTitle": "Prima installa l'app", "local.iosBody": "Su iPhone e iPad tocca Condividi, poi «Aggiungi alla schermata Home», e apri Habits da lì. Safari può cancellare i dati dei siti che non apri da una settimana, e l'app installata non vede quelli inseriti in Safari.",
+  "local.saveError": "Salvataggio non riuscito", "local.openError": "Impossibile aprire l'archivio del browser",
   "nav.today": "Oggi", "nav.habits": "Abitudini", "nav.insights": "Progressi", "nav.you": "Identità", "nav.more": "Altro",
   "nav.scorecard": "Scorecard", "nav.review": "Revisione", "nav.learn": "Il metodo", "nav.settings": "Impostazioni",
 
@@ -238,6 +255,22 @@ const it = {
 };
 
 const en = {
+  "privacy.short@local": "Your data stays on this device",
+  "pact.lead@local": "A signed contract makes your commitment concrete and breaking it more painful. It stays private, on this device.",
+  "pact.privateNote@local": "This document only exists on this device. Print it and hang it where you'll see it every day.",
+  "ob.nameLead@local": "Optional: it's only used to greet you. It stays on this device.",
+  "settings.dataLead@local": "Your data exists only in this browser: save a backup somewhere safe now and then. The same file moves you to another device or to your own server.",
+  "settings.importBody@local": "Your current data will be replaced by the backup. A copy of the current data is downloaded first.",
+  "settings.p1@local": "All data is stored only in this browser.",
+  "settings.p3@local": "No account and no password: whoever unlocks the device can see the data.",
+  "settings.p4@local": "Works without a connection too.",
+  "local.title": "On this device", "local.lead": "Habits is running without a server here. There is no sync: every device and every browser has its own data.",
+  "local.persisted": "The browser agreed to keep the data.", "local.notPersisted": "The browser may delete the data if space runs out or if you don't open the app for a long time. Install the app and save a backup.",
+  "local.erase": "Erase all data", "local.eraseTitle": "Erase all data?", "local.eraseBody": "Habits, progress and settings will be removed from this device. Without a backup they can't be recovered.", "local.erased": "Data erased",
+  "local.lastBackup": "Last backup: {d}", "local.neverBackup": "No backup saved yet.", "local.badBackup": "This file is not a valid Habits backup",
+  "local.backupTitle": "Save a backup", "local.backupBody": "Your progress exists only on this device. It takes a few seconds to make it safe.", "local.later": "Later",
+  "local.iosTitle": "Install the app first", "local.iosBody": "On iPhone and iPad tap Share, then “Add to Home Screen”, and open Habits from there. Safari can erase the data of sites you haven't opened for a week, and the installed app can't see what you entered in Safari.",
+  "local.saveError": "Couldn't save", "local.openError": "Can't open the browser's storage",
   "nav.today": "Today", "nav.habits": "Habits", "nav.insights": "Progress", "nav.you": "Identity", "nav.more": "More",
   "nav.scorecard": "Scorecard", "nav.review": "Review", "nav.learn": "The method", "nav.settings": "Settings",
 
@@ -487,7 +520,8 @@ export function setLang(l) {
 }
 
 export function t(key, vars = {}) {
-  let s = DICTS[current][key] ?? DICTS.en[key] ?? key;
+  // Without a server, a few sentences read differently: they have a "@local" twin.
+  let s = (LOCAL && DICTS[current][`${key}@local`]) || (DICTS[current][key] ?? DICTS.en[key] ?? key);
   if (s.includes('||')) {
     const [one, many] = s.split('||');
     const n = vars.n ?? vars.d ?? 0;

@@ -4,6 +4,8 @@ Guida completa, passo per passo, per installare Habits sul tuo server: un contai
 
 🇬🇧 [English version](INSTALL.md)
 
+> Questa guida serve solo se vuoi **sincronizzare più dispositivi** con un tuo server. Per usare Habits su un solo dispositivo il server non serve: vedi [il README](../README.it.md#senza-server).
+
 **Indice**
 
 1. [Prima di iniziare](#1-prima-di-iniziare)

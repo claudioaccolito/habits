@@ -4,6 +4,8 @@ A complete, step-by-step guide to installing Habits on your own server: a Proxmo
 
 🇮🇹 [Versione italiana](INSTALL.it.md)
 
+> You only need this guide to **sync several devices** through your own server. To use Habits on a single device no server is needed: see [the README](../README.md#without-a-server).
+
 **Contents**
 
 1. [Before you start](#1-before-you-start)

@@ -6,6 +6,7 @@ import (
 	"crypto/sha256"
 	"embed"
 	"encoding/hex"
+	"errors"
 	"io/fs"
 	"mime"
 	"net/http"
@@ -44,6 +45,11 @@ func newStaticFiles() (staticFiles, error) {
 		if err != nil {
 			return err
 		}
+		if p == "index.html" {
+			if b, err = serverMode(b); err != nil {
+				return err
+			}
+		}
 		sum := sha256.Sum256(b)
 		f := &staticFile{body: b, etag: `"` + hex.EncodeToString(sum[:8]) + `"`}
 		f.ctype = mime.TypeByExtension(path.Ext(p))
@@ -63,6 +69,16 @@ func newStaticFiles() (staticFiles, error) {
 		return nil
 	})
 	return files, err
+}
+
+// serverMode tells the web app that it has a server. The files in web/ are the
+// serverless app (data stays in the browser), ready for any static host.
+func serverMode(index []byte) ([]byte, error) {
+	local, server := []byte(`name="habits-mode" content="local"`), []byte(`name="habits-mode" content="server"`)
+	if bytes.Count(index, local) != 1 {
+		return nil, errors.New("web/index.html: habits-mode marker not found")
+	}
+	return bytes.Replace(index, local, server, 1), nil
 }
 
 func isCompressible(ct string) bool {

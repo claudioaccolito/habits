@@ -3,6 +3,7 @@ import { html, raw, todayKey, nowHM } from './util.js';
 import { t, setLang, detectLang, lang } from './i18n.js';
 import * as store from './store.js';
 import { get, ApiError } from './api.js';
+import { LOCAL } from './mode.js';
 import { icon, toast } from './ui.js';
 import { habits, getCheck, isScheduled, isSuccess } from './domain.js';
 
@@ -93,7 +94,9 @@ function applyTheme() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 function shell(content, active) {
-  const syncBadge = store.sync.status === 'offline'
+  const syncBadge = store.sync.status === 'error'
+    ? html`<span class="sync-badge off">${icon('cloudOff', 14)} ${t('local.saveError')}</span>`
+    : store.sync.status === 'offline'
     ? html`<span class="sync-badge off" title="${t('sync.offline')}">${icon('cloudOff', 14)} ${t('sync.offlineShort')}${store.sync.pending ? ` · ${store.sync.pending}` : ''}</span>`
     : store.sync.status === 'syncing' ? html`<span class="sync-badge">${icon('refresh', 14, 'spin')}</span>` : '';
   const navItem = ([p, ic, label]) => html`<a href="#/${p}" class="nav-item ${active === p ? 'on' : ''}" ${active === p ? raw('aria-current="page"') : ''}>${icon(ic, 22)}<span>${t(label)}</span></a>`;
@@ -221,9 +224,23 @@ export async function startApp() {
   startReminders();
 }
 
+function bootError(title, e) {
+  root.innerHTML = html`<div class="bare"><div class="auth-card"><h2>${title}</h2><p class="muted">${String(e?.message || e)}</p><button class="btn primary" id="retry">${t('common.retry')}</button></div></div>`.toString();
+  document.getElementById('retry').addEventListener('click', () => location.reload());
+}
+
 async function boot() {
   setLang(detectLang());
   applyTheme();
+  if (LOCAL) {
+    app.status = { authed: true };
+    try {
+      await startApp();
+    } catch (e) {
+      bootError(t('local.openError'), e);
+    }
+    return;
+  }
   try {
     app.status = await get('/api/auth/status');
   } catch (e) {
@@ -237,7 +254,7 @@ async function boot() {
       render();
       return;
     }
-    root.innerHTML = html`<div class="bare"><div class="auth-card"><h2>${t('error.unreachable')}</h2><p class="muted">${String(e.message || e)}</p><button class="btn primary" onclick="location.reload()">${t('common.retry')}</button></div></div>`.toString();
+    bootError(t('error.unreachable'), e);
     return;
   }
   if (app.status.needsSetup) return showAuth('setup');
@@ -270,7 +287,7 @@ async function checkReminders() {
     notified.add(tag);
     const body = [h.cue.place, h.easy?.twoMin && `${t('today.twoMin')}: ${h.easy.twoMin}`].filter(Boolean).join(' · ');
     const reg = await navigator.serviceWorker?.getRegistration();
-    const opts = { body, tag, icon: '/icons/icon-192.png', badge: '/icons/icon-192.png', data: { url: '/#/today' } };
+    const opts = { body, tag, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: './#/today' } };
     if (reg) reg.showNotification(`${h.emoji || ''} ${h.name}`.trim(), opts);
     else new Notification(`${h.emoji || ''} ${h.name}`.trim(), opts);
   }
@@ -278,7 +295,7 @@ async function checkReminders() {
 
 // ---- service worker (offline app shell) ----
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-  navigator.serviceWorker.register('/sw.js').then((reg) => {
+  navigator.serviceWorker.register('sw.js').then((reg) => {
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
       nw?.addEventListener('statechange', () => {

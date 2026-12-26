@@ -1,6 +1,8 @@
 import { html } from '../util.js';
 import { t, setLang, fmtDate } from '../i18n.js';
-import { settings, saveSettings, clearLocal, load, hasPending, flush } from '../store.js';
+import { settings, saveSettings, clearLocal, load, hasPending, flush, replaceLocal } from '../store.js';
+import { LOCAL } from '../mode.js';
+import { exportBackup, importBackup } from '../backup.js';
 import { get, post, del, api } from '../api.js';
 import { icon, toast, sheet, confirmDialog } from '../ui.js';
 import { passkeysSupported, registerPasskey, deviceName } from '../webauthn.js';
@@ -58,6 +60,12 @@ export default {
         <p class="muted small">${t('settings.remindersIcs')}</p>
       </section>
 
+      ${LOCAL ? html`
+      <section class="card pad settings-sec">
+        <h3>${icon('shield', 18)} ${t('local.title')}</h3>
+        <p class="muted small">${t('local.lead')}</p>
+        <p class="small" id="persist-state"></p>
+      </section>` : html`
       <section class="card pad settings-sec">
         <h3>${icon('shield', 18)} ${t('settings.security')}</h3>
         <div id="security-list">${securityList()}</div>
@@ -65,15 +73,17 @@ export default {
           <button class="btn ghost" data-act="password">${icon('key', 18)} ${t('settings.changePassword')}</button>
           <button class="btn ghost" data-act="logout-others">${icon('logout', 18)} ${t('settings.logoutOthers')}</button>
         </div>
-      </section>
+      </section>`}
 
       <section class="card pad settings-sec">
         <h3>${icon('download', 18)} ${t('settings.data')}</h3>
         <p class="muted small">${t('settings.dataLead')}</p>
         <div class="btn-row">
-          <a class="btn ghost" href="/api/export" download>${icon('download', 18)} ${t('settings.export')}</a>
+          ${LOCAL ? html`<button class="btn ghost" data-act="export">${icon('download', 18)} ${t('settings.export')}</button>`
+            : html`<a class="btn ghost" href="/api/export" download>${icon('download', 18)} ${t('settings.export')}</a>`}
           <label class="btn ghost">${icon('upload', 18)} ${t('settings.import')}<input type="file" accept="application/json,.json" data-onchange="import" hidden></label>
         </div>
+        ${LOCAL ? html`<p class="muted small">${s.lastBackup ? t('local.lastBackup', { d: fmtDate(s.lastBackup, { day: 'numeric', month: 'long', year: 'numeric' }) }) : t('local.neverBackup')}</p>` : ''}
       </section>
 
       <section class="card pad settings-sec privacy">
@@ -81,14 +91,21 @@ export default {
         <ul class="checks">
           ${['p1', 'p2', 'p3', 'p4', 'p5'].map((k) => html`<li>${icon('check', 16, 'ok')} ${t('settings.' + k)}</li>`)}
         </ul>
-        <button class="btn ghost sm" data-act="forget-device">${icon('trash', 16)} ${t('settings.forgetDevice')}</button>
+        ${LOCAL ? '' : html`<button class="btn ghost sm" data-act="forget-device">${icon('trash', 16)} ${t('settings.forgetDevice')}</button>`}
       </section>
 
-      <button class="btn danger-ghost block lg" data-act="logout">${icon('logout', 18)} ${t('settings.logout')}</button>
+      ${LOCAL ? html`<button class="btn danger-ghost block lg" data-act="erase">${icon('trash', 18)} ${t('local.erase')}</button>`
+        : html`<button class="btn danger-ghost block lg" data-act="logout">${icon('logout', 18)} ${t('settings.logout')}</button>`}
 
       <p class="muted small center about">${t('settings.about')}</p>`;
   },
-  mount(root, p, app) { loadSecurity(app); },
+  mount(root, p, app) {
+    if (!LOCAL) { loadSecurity(app); return; }
+    Promise.resolve(navigator.storage?.persisted?.()).catch(() => false).then((ok) => {
+      const el = document.getElementById('persist-state');
+      if (el) el.textContent = t(ok ? 'local.persisted' : 'local.notPersisted');
+    });
+  },
   actions: {
     set(el) {
       const k = el.dataset.k;
@@ -153,6 +170,18 @@ export default {
       el.value = '';
       if (!file) return;
       if (!await confirmDialog({ title: t('settings.importTitle'), body: t('settings.importBody'), confirm: t('settings.import'), danger: true })) return;
+      if (LOCAL) {
+        try { await importBackup(await file.text()); } catch (err) {
+          console.warn('Import refused:', err.message);
+          toast(t('local.badBackup'), { kind: 'error' });
+          return;
+        }
+        const s = settings();
+        if (s.lang) setLang(s.lang);
+        toast(t('settings.imported'));
+        app.rerender();
+        return;
+      }
       try {
         if (hasPending()) await flush();
         await api('POST', '/api/import', await file.text(), { raw: true });
@@ -161,6 +190,13 @@ export default {
         toast(t('settings.imported'));
         app.rerender();
       } catch (err) { toast(err.message, { kind: 'error' }); }
+    },
+    async export() { await exportBackup(); },
+    async erase() {
+      if (!await confirmDialog({ title: t('local.eraseTitle'), body: t('local.eraseBody'), confirm: t('local.erase'), danger: true })) return;
+      try { await replaceLocal({}); } catch (err) { toast(err.message, { kind: 'error' }); return; }
+      location.hash = '';
+      location.reload();
     },
     async 'forget-device'() {
       if (!await confirmDialog({ title: t('settings.forgetTitle'), body: t('settings.forgetBody'), confirm: t('settings.forgetDevice') })) return;
